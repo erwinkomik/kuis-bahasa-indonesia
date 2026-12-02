@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petualangan Bahasa Indonesia - Kelas 2</title>
+<style>
+:root{--navy:#24345b;--blue:#4f75e8;--purple:#8064d8;--yellow:#ffd45c;--green:#1fa875;--red:#e45d68;--ink:#26324b}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(135deg,#eaf3ff,#f6edff 55%,#fff5d9);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+.wrap{max-width:850px;margin:auto;padding:22px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;color:#53617d;font-weight:700;font-size:14px}
+.logo{display:flex;align-items:center;gap:8px}.logo span{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 4px 12px #34456a18}
+.panel{background:#ffffffed;border:1px solid #fff;border-radius:26px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 50px #34456a1c}
+.hero{text-align:center}.mascot{font-size:64px;margin:4px 0 8px}.eyebrow{color:var(--purple);font-size:13px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0;color:var(--navy)}h2{margin:8px 0 14px;color:var(--navy)}
+.sub{color:#65718a;line-height:1.6;max-width:590px;margin:10px auto 22px}
+.chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:22px 0}
+.chapter{background:#f3f5ff;border:2px solid #e6eaff;border-radius:16px;padding:13px 8px;font-size:13px;font-weight:800;color:#46547c}
+.chapter b{display:block;font-size:22px;margin-bottom:4px}
+.primary{background:linear-gradient(120deg,var(--blue),var(--purple));color:white;padding:14px 28px;border-radius:15px;font-weight:900;box-shadow:0 7px 18px #625ed044}
+.primary:disabled{opacity:.45;cursor:not-allowed}.small{font-size:13px;color:#8790a5;margin-top:16px}
+.hidden{display:none!important}
+.stats{display:flex;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.pill{background:#f1f4ff;border-radius:12px;padding:9px 13px;font-weight:800;font-size:14px}
+.progress{height:9px;background:#edf0f8;border-radius:20px;overflow:hidden;margin:10px 0 20px}.progress>div{height:100%;background:linear-gradient(90deg,#5d82ed,#9b71df);width:0%;transition:width .25s}
+.question-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 14px}
+.chapter-tag{font-size:12px;font-weight:900;color:#7159c5;background:#f1edff;padding:7px 11px;border-radius:99px}
+.timer{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 100%,#e8edf5 0);position:relative;font-size:20px;font-weight:950;color:var(--navy);flex-shrink:0}
+.timer:before{content:"";position:absolute;inset:5px;border-radius:50%;background:white}.timer span{position:relative}
+.prompt{font-size:clamp(19px,3.2vw,25px);line-height:1.4;font-weight:850;margin:14px 0 20px;color:#26345a}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option{background:#f7f8fd;border:2px solid #e7eaf3;border-radius:16px;padding:15px;text-align:left;display:flex;gap:12px;align-items:center;min-height:66px;font-weight:750;color:#34415e;transition:.15s}
+.option:hover:not(:disabled){border-color:#8799ed;background:#f0f3ff;transform:translateY(-1px)}
+.letter{width:32px;height:32px;border-radius:10px;background:#e8edff;color:#536fd4;display:grid;place-items:center;font-weight:950;flex-shrink:0}
+.option.correct{background:#e8fbf2;border-color:#28b77d;color:#146b4b}.option.correct .letter{background:#28b77d;color:white}
+.option.wrong{background:#fff0f0;border-color:#e46b74;color:#9c3944}.option.wrong .letter{background:#e46b74;color:white}
+.option:disabled{cursor:default}
+.feedback{border-radius:15px;padding:14px 16px;margin-top:17px;line-height:1.5;font-weight:700}
+.feedback.good{background:#e8fbf2;color:#146b4b}.feedback.bad{background:#fff1f1;color:#983c47}.feedback.neutral{background:#fff7df;color:#7c5b10}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}.muted{color:#8992a7;font-size:13px}
+.secondary{background:#edf0fa;color:#465477;border-radius:13px;padding:12px 16px;font-weight:800}
+.result{text-align:center}.score{font-size:64px;font-weight:1000;color:var(--purple);margin:8px}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.result-box{background:#f4f6ff;padding:15px 8px;border-radius:15px}.result-box strong{display:block;font-size:25px;color:var(--navy)}
+.review{text-align:left;margin-top:22px}.review-item{padding:12px 0;border-bottom:1px solid #edf0f6;font-size:14px;line-height:1.5}.review-item b{color:#26345a}
+
+.setup{max-width:390px;margin:18px auto 16px;text-align:left;display:grid;gap:8px}
+.setup label{font-size:13px;font-weight:850;color:#53617d;margin-top:5px}
+.setup input,.setup select{width:100%;padding:13px 14px;border:2px solid #e4e9f5;border-radius:13px;background:#fff;color:#26324b;font:inherit;outline:none}
+.setup input:focus,.setup select:focus{border-color:#8064d8}
+.leaderboard{margin-top:26px;padding-top:20px;border-top:1px solid #edf0f6;text-align:left}
+.leaderboard h2{font-size:21px;text-align:center}
+.board-note{text-align:center;color:#7c879e;font-size:13px}
+.board-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.board-table th,.board-table td{padding:10px 7px;border-bottom:1px solid #edf0f6;text-align:left}
+.board-table th{color:#687590;font-size:12px}
+.board-table td:last-child,.board-table th:last-child{text-align:right;font-weight:850}
+.board-empty{text-align:center;background:#f6f7fc;border-radius:12px;padding:16px;color:#7c879e;font-size:14px}
+.clear-board{display:block;margin:14px auto 0}
+@media(max-width:560px){.options{grid-template-columns:1fr}.wrap{padding:12px}.panel{border-radius:20px}.top{font-size:12px}.option{min-height:58px}.result-grid{grid-template-columns:1fr 1fr 1fr}.board-table{font-size:12px}.board-table th,.board-table td{padding:8px 4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="logo"><span>📚</span> KELAS 2 SD</div><div>🎮 KUIS PETUALANGAN</div></div>
+ <section id="start" class="panel hero">
+  <div class="mascot">🦉✨</div><div class="eyebrow">Game edukasi interaktif</div>
+  <h1>Petualangan Bahasa Indonesia</h1>
+  <p class="sub">Ayo uji kemampuanmu! Jawab 50 pertanyaan dari Bab 1 sampai Bab 5. Pilih waktu menjawab yang kamu suka. Semangat, jagoan! 🌟</p>
+  <div class="chapters">
+   <div class="chapter"><b>😊</b>Bab 1<br>Mengenal Perasaan</div>
+   <div class="chapter"><b>🍎</b>Bab 2<br>Menjaga Kesehatan</div>
+   <div class="chapter"><b>🚦</b>Bab 3<br>Berhati-hati</div>
+   <div class="chapter"><b>🏡</b>Bab 4<br>Keluargaku Unik</div>
+   <div class="chapter"><b>🤝</b>Bab 5<br>Berteman dalam Keragaman</div>
+  </div>
+  <div class="setup">
+   <label for="playerName">Nama pemain</label>
+   <input id="playerName" type="text" maxlength="24" placeholder="Tulis nama kamu..." autocomplete="nickname">
+   <label for="timeChoice">Waktu menjawab setiap soal</label>
+   <select id="timeChoice">
+    <option value="5">5 detik</option><option value="8" selected>8 detik</option>
+    <option value="10">10 detik</option><option value="15">15 detik</option><option value="20">20 detik</option>
+   </select>
+  </div>
+  <button class="primary" onclick="startGame()">MULAI BERMAIN 🚀</button>
+  <div class="small">50 soal • Pilih waktu bermain • Gratis dimainkan</div>
+  <section class="leaderboard">
+   <h2>🏆 Papan Skor Perangkat Ini</h2>
+   <p class="board-note">Skor tersimpan di browser/perangkat ini saja.</p>
+   <div id="leaderboardList"></div>
+   <button class="secondary clear-board" onclick="clearLeaderboard()">Hapus Papan Skor</button>
+  </section>
+ </section>
+
+ <section id="game" class="panel hidden">
+  <div class="stats"><div class="pill" id="count">Soal 1 / 50</div><div class="pill" id="score">⭐ Skor: 0</div></div>
+  <div class="progress"><div id="progress"></div></div>
+  <div class="question-head"><div class="chapter-tag" id="chapter">BAB 1</div><div class="timer" id="timer"><span>8</span></div></div>
+  <div class="prompt" id="prompt"></div>
+  <div class="options" id="options"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <div class="actions"><span class="muted" id="hint">Pilih jawaban sebelum waktu habis!</span><button id="next" class="primary hidden" onclick="nextQuestion()">Soal Berikutnya ➜</button></div>
+ </section>
+
+ <section id="result" class="panel result hidden">
+  <div class="mascot" id="resultIcon">🏆</div><div class="eyebrow">Permainan selesai</div><h1>Hebat Sekali!</h1>
+  <p class="sub">Kamu sudah menyelesaikan Petualangan Bahasa Indonesia.</p>
+  <div class="score" id="finalScore">0</div><div style="font-weight:900;color:#6d7892">NILAI AKHIR</div>
+  <div class="result-grid"><div class="result-box"><strong id="correctCount">0</strong>Benar</div><div class="result-box"><strong id="wrongCount">0</strong>Salah</div><div class="result-box"><strong>50</strong>Total soal</div></div>
+  <p id="message" style="font-weight:800"></p><p id="savedNotice" class="board-note"></p>
+  <button class="primary" onclick="restartGame()">MAIN LAGI 🔄</button>
+  <div class="review" id="review"><h2>📖 Ringkasan jawaban</h2></div>
+ </section>
+</div>
+<script>
+const questions = [
+{c:1,t:"Mengenal Perasaan",q:"Rani mendapat hadiah ulang tahun. Perasaan Rani kemungkinan adalah ....",o:["Sedih","Senang","Takut","Marah"],a:1,e:"Mendapat hadiah biasanya membuat seseorang merasa senang."},
+{c:1,t:"Mengenal Perasaan",q:"Wajah seseorang tersenyum lebar. Ia mungkin sedang merasa ....",o:["Senang","Kecewa","Takut","Marah"],a:0,e:"Senyum sering menjadi tanda seseorang merasa senang."},
+{c:1,t:"Mengenal Perasaan",q:"Beni kehilangan mainan kesayangannya. Perasaan yang mungkin muncul adalah ....",o:["Bangga","Gembira","Sedih","Lega"],a:2,e:"Kehilangan benda kesayangan dapat membuat kita sedih."},
+{c:1,t:"Mengenal Perasaan",q:"Saat mendengar suara petir yang sangat keras, kita mungkin merasa ....",o:["Takut","Bangga","Senang","Malu"],a:0,e:"Suara petir yang keras dapat membuat seseorang merasa takut."},
+{c:1,t:"Mengenal Perasaan",q:"Dina berhasil membaca puisi di depan kelas. Ia merasa ....",o:["Marah","Bangga","Takut","Sedih"],a:1,e:"Berhasil melakukan sesuatu dengan baik dapat membuat kita bangga."},
+{c:1,t:"Mengenal Perasaan",q:"Ketika tidak sengaja menumpahkan air di depan teman, seseorang mungkin merasa ....",o:["Malu","Bangga","Senang","Tenang"],a:0,e:"Malu dapat muncul ketika kita merasa diperhatikan karena suatu kejadian."},
+{c:1,t:"Mengenal Perasaan",q:"Cara yang baik untuk menenangkan diri saat marah adalah ....",o:["Berteriak keras","Memukul meja","Menarik napas perlahan","Mendorong teman"],a:2,e:"Menarik napas perlahan membantu tubuh dan pikiran menjadi lebih tenang."},
+{c:1,t:"Mengenal Perasaan",q:"Temanmu sedang sedih. Sikap yang baik adalah ....",o:["Mengejeknya","Menghibur dan mendengarkan","Meninggalkannya","Menertawakannya"],a:1,e:"Teman yang sedih perlu didengarkan dan dihibur dengan baik."},
+{c:1,t:"Mengenal Perasaan",q:"Kalimat yang menggunakan tanda titik dengan benar adalah ....",o:["Aku suka membaca.","Aku suka membaca?","Aku suka membaca!","Aku suka membaca,"],a:0,e:"Tanda titik digunakan pada akhir kalimat berita."},
+{c:1,t:"Mengenal Perasaan",q:"Penulisan nama orang yang benar adalah ....",o:["siti","Siti","siTi","SITI"],a:1,e:"Huruf pertama nama orang ditulis dengan huruf kapital."},
+
+{c:2,t:"Menjaga Kesehatan",q:"Agar mata tidak cepat lelah saat melihat layar, kita sebaiknya ....",o:["Melihat layar terus-menerus","Beristirahat secara berkala","Mendekatkan mata ke layar","Mematikan lampu kamar"],a:1,e:"Istirahat berkala membantu menjaga kesehatan mata."},
+{c:2,t:"Menjaga Kesehatan",q:"Dalam aturan 20-20-20, setelah 20 menit melihat layar, kita melihat benda jauh selama ....",o:["2 detik","10 detik","20 detik","1 menit"],a:2,e:"Aturan 20-20-20 mengajak kita melihat benda sekitar 20 kaki selama 20 detik."},
+{c:2,t:"Menjaga Kesehatan",q:"Kegiatan yang baik untuk menjaga kebugaran tubuh adalah ....",o:["Berolahraga","Tidur sepanjang hari","Bermain gawai terus","Tidak bergerak"],a:0,e:"Olahraga membantu tubuh tetap sehat dan bugar."},
+{c:2,t:"Menjaga Kesehatan",q:"Sebelum makan, kita harus ....",o:["Bermain tanah","Mencuci tangan","Menyentuh sampah","Berlari"],a:1,e:"Mencuci tangan membantu membersihkan kuman."},
+{c:2,t:"Menjaga Kesehatan",q:"Kalimat yang memiliki subjek, predikat, dan objek adalah ....",o:["Ibu memasak nasi.","Di halaman.","Sangat cantik.","Ke sekolah."],a:0,e:"Ibu adalah subjek, memasak predikat, dan nasi objek."},
+{c:2,t:"Menjaga Kesehatan",q:"Pada kalimat 'Ayah mencuci mobil', kata yang menjadi predikat adalah ....",o:["Ayah","Mencuci","Mobil","Ayah mencuci"],a:1,e:"Predikat menjelaskan tindakan; kata kerjanya adalah mencuci."},
+{c:2,t:"Menjaga Kesehatan",q:"Agar tubuh sehat, kita perlu makan makanan ....",o:["Bergizi","Kedaluwarsa","Terlalu banyak gula saja","Tidak bersih"],a:0,e:"Makanan bergizi membantu tubuh tumbuh sehat."},
+{c:2,t:"Menjaga Kesehatan",q:"Urutan kegiatan yang benar sebelum tidur adalah ....",o:["Tidur lalu sikat gigi","Sikat gigi lalu tidur","Makan lalu bermain sampai pagi","Bermain lalu tidak tidur"],a:1,e:"Membersihkan gigi sebelum tidur menjaga kesehatan gigi."},
+{c:2,t:"Menjaga Kesehatan",q:"Olahraga yang dilakukan di air adalah ....",o:["Bersepeda","Berenang","Berlari","Bermain catur"],a:1,e:"Berenang merupakan olahraga yang dilakukan di air."},
+{c:2,t:"Menjaga Kesehatan",q:"Kita sebaiknya membaca buku dengan pencahayaan yang ....",o:["Cukup terang","Sangat gelap","Berkedip-kedip","Tanpa cahaya"],a:0,e:"Cahaya yang cukup membuat kegiatan membaca lebih nyaman bagi mata."},
+
+{c:3,t:"Berhati-hati di Mana Saja",q:"Sebelum menyeberang jalan, kita harus ....",o:["Berlari tanpa melihat","Melihat kanan dan kiri","Bermain di jalan","Menutup mata"],a:1,e:"Melihat kanan dan kiri membantu memastikan jalan aman."},
+{c:3,t:"Berhati-hati di Mana Saja",q:"Tempat yang tepat untuk menyeberang jalan adalah ....",o:["Zebra cross","Tengah tikungan","Di antara mobil","Sembarang tempat"],a:0,e:"Zebra cross adalah tempat penyeberangan pejalan kaki."},
+{c:3,t:"Berhati-hati di Mana Saja",q:"Lampu lalu lintas berwarna merah berarti ....",o:["Jalan terus","Berhenti","Berlari","Belok bebas"],a:1,e:"Lampu merah berarti kendaraan harus berhenti."},
+{c:3,t:"Berhati-hati di Mana Saja",q:"Jika berada di rumah sendirian dan orang tidak dikenal mengetuk pintu, kita sebaiknya ....",o:["Langsung membuka pintu","Memberi tahu orang dewasa melalui telepon","Mengajak masuk","Memberi tahu bahwa kita sendirian"],a:1,e:"Jangan membuka pintu untuk orang tidak dikenal. Hubungi orang dewasa tepercaya."},
+{c:3,t:"Berhati-hati di Mana Saja",q:"Tanda bergambar huruf P yang dicoret biasanya berarti ....",o:["Tempat parkir","Dilarang parkir","Tempat bermain","Tempat makan"],a:1,e:"Huruf P yang dicoret menunjukkan larangan parkir."},
+{c:3,t:"Berhati-hati di Mana Saja",q:"Saat berjalan di tepi jalan, kita sebaiknya menggunakan ....",o:["Trotoar","Tengah jalan","Jalur kendaraan","Lintasan kereta"],a:0,e:"Trotoar disediakan untuk pejalan kaki."},
+{c:3,t:"Berhati-hati di Mana Saja",q:"Kata depan 'di' yang ditulis terpisah terdapat pada kalimat ....",o:["Adik dibantu Ibu.","Buku itu di meja.","Kakak disiram air.","Baju dicuci Ayah."],a:1,e:"'Di meja' menunjukkan tempat, sehingga di ditulis terpisah."},
+{c:3,t:"Berhati-hati di Mana Saja",q:"Penulisan awalan 'di-' yang benar adalah ....",o:["di baca","di makan","ditulis","di sapu"],a:2,e:"Awalan di- pada kata kerja pasif ditulis serangkai: ditulis."},
+{c:3,t:"Berhati-hati di Mana Saja",q:"Bagian awal sebuah cerita biasanya berisi ....",o:["Pengenalan tokoh dan tempat","Kesimpulan saja","Akhir cerita","Daftar nilai"],a:0,e:"Bagian awal mengenalkan tokoh, tempat, atau keadaan cerita."},
+{c:3,t:"Berhati-hati di Mana Saja",q:"Jika melihat tanda peringatan di tempat umum, kita harus ....",o:["Mengabaikannya","Mematuhinya","Merusaknya","Menutupinya"],a:1,e:"Tanda peringatan dibuat agar kita mengetahui bahaya dan tetap aman."},
+
+{c:4,t:"Keluargaku Unik",q:"Orang yang memimpin keluarga dan merawat anggota keluarga disebut ....",o:["Kepala keluarga","Penjual","Penonton","Tetangga"],a:0,e:"Kepala keluarga adalah orang yang memimpin dan bertanggung jawab dalam keluarga."},
+{c:4,t:"Keluargaku Unik",q:"Setiap keluarga dapat memiliki kebiasaan yang ....",o:["Selalu sama","Berbeda-beda","Tidak boleh berubah","Harus ditiru semua"],a:1,e:"Setiap keluarga memiliki kebiasaan dan keunikan masing-masing."},
+{c:4,t:"Keluargaku Unik",q:"Contoh membantu pekerjaan di rumah adalah ....",o:["Merapikan tempat tidur","Mengotori lantai","Membuang sampah sembarangan","Membiarkan piring kotor"],a:0,e:"Merapikan tempat tidur merupakan contoh tanggung jawab di rumah."},
+{c:4,t:"Keluargaku Unik",q:"Jika Ibu sedang memasak, kita dapat membantu dengan cara ....",o:["Bermain api","Mengganggu Ibu","Merapikan meja makan","Melempar peralatan"],a:2,e:"Merapikan meja makan adalah bantuan yang aman dan bermanfaat."},
+{c:4,t:"Keluargaku Unik",q:"Keluarga yang terdiri atas ayah, ibu, dan anak disebut keluarga ....",o:["Inti","Besar sekali","Sekolah","Tetangga"],a:0,e:"Keluarga inti umumnya terdiri atas orang tua dan anak."},
+{c:4,t:"Keluargaku Unik",q:"Kakek dan nenek termasuk anggota keluarga ....",o:["Jauh sekali","Besar","Sekolah","Teman"],a:1,e:"Kakek dan nenek merupakan bagian dari keluarga besar."},
+{c:4,t:"Keluargaku Unik",q:"Saat anggota keluarga memiliki pendapat berbeda, kita sebaiknya ....",o:["Bertengkar","Saling mendengarkan","Berteriak","Tidak mau bicara selamanya"],a:1,e:"Saling mendengarkan membantu keluarga memahami pendapat satu sama lain."},
+{c:4,t:"Keluargaku Unik",q:"Kata yang tepat untuk melengkapi kalimat 'Kakak ... buku di ruang tamu' adalah ....",o:["Membaca","Tidur di","Merah","Cepat sekali"],a:0,e:"Membaca merupakan kata kerja yang sesuai untuk kalimat tersebut."},
+{c:4,t:"Keluargaku Unik",q:"Kegiatan yang dapat dilakukan bersama keluarga adalah ....",o:["Makan bersama","Saling mengejek","Merusak barang","Bertengkar"],a:0,e:"Makan bersama dapat menjadi kegiatan untuk mempererat hubungan keluarga."},
+{c:4,t:"Keluargaku Unik",q:"Mengapa setiap anggota keluarga perlu berbagi tugas?",o:["Agar pekerjaan terasa lebih ringan","Agar rumah berantakan","Agar satu orang bekerja terus","Agar tidak saling membantu"],a:0,e:"Berbagi tugas membuat pekerjaan rumah lebih ringan dan melatih tanggung jawab."},
+
+{c:5,t:"Berteman dalam Keragaman",q:"Temanmu memiliki kebiasaan berbeda. Sikapmu sebaiknya ....",o:["Menghargainya","Mengejeknya","Menjauhinya","Memaksanya berubah"],a:0,e:"Kita harus menghargai perbedaan kebiasaan setiap teman."},
+{c:5,t:"Berteman dalam Keragaman",q:"Jika ingin meminjam pensil teman, kita harus ....",o:["Mengambil diam-diam","Meminta izin dengan sopan","Menyembunyikannya","Memaksa teman"],a:1,e:"Meminta izin menunjukkan sikap sopan dan menghargai barang orang lain."},
+{c:5,t:"Berteman dalam Keragaman",q:"Setelah meminjam penghapus, kita harus ....",o:["Membuangnya","Mengembalikannya","Menyimpannya selamanya","Merusaknya"],a:1,e:"Barang yang dipinjam harus dikembalikan kepada pemiliknya."},
+{c:5,t:"Berteman dalam Keragaman",q:"Ucapan yang tepat ketika menerima bantuan adalah ....",o:["Pergi sana","Terima kasih","Aku tidak peduli","Cepatlah"],a:1,e:"Kita mengucapkan terima kasih setelah menerima bantuan."},
+{c:5,t:"Berteman dalam Keragaman",q:"Saat teman sedang berbicara, kita sebaiknya ....",o:["Memotong pembicaraan","Mendengarkan","Berteriak lebih keras","Menertawakan"],a:1,e:"Mendengarkan adalah bentuk menghargai orang yang sedang berbicara."},
+{c:5,t:"Berteman dalam Keragaman",q:"Jika tidak sengaja menyenggol teman, kita sebaiknya berkata ....",o:["Maaf","Diam saja","Salahmu sendiri","Minggir"],a:0,e:"Meminta maaf menunjukkan sikap bertanggung jawab dan sopan."},
+{c:5,t:"Berteman dalam Keragaman",q:"Dalam bermain kelompok, kita sebaiknya ....",o:["Mau menang sendiri","Bekerja sama","Tidak mau berbagi","Memilih teman tertentu saja"],a:1,e:"Kerja sama membuat permainan kelompok berjalan baik."},
+{c:5,t:"Berteman dalam Keragaman",q:"Teman berbicara dengan logat daerah yang berbeda. Kita tidak boleh ....",o:["Menghargainya","Mendengarkan","Mengejek logatnya","Berteman dengannya"],a:2,e:"Perbedaan logat atau bahasa daerah tidak boleh dijadikan bahan ejekan."},
+{c:5,t:"Berteman dalam Keragaman",q:"Kalimat permintaan tolong yang sopan adalah ....",o:["Ambilkan itu sekarang!","Tolong ambilkan buku itu, ya.","Hei, cepat!","Kamu harus ambil!"],a:1,e:"Kata 'tolong' membuat permintaan terdengar lebih sopan."},
+{c:5,t:"Berteman dalam Keragaman",q:"Ketika teman berbeda pendapat saat berdiskusi, kita sebaiknya ....",o:["Mendengarkan alasannya","Marah kepadanya","Mengejek jawabannya","Meninggalkan kelompok"],a:0,e:"Kita perlu menghargai pendapat dan mendengarkan alasan teman."}
+];
+
+let index=0, score=0, correct=0, wrong=0, timerId=null, remaining=8, timeLimit=8, locked=false, answers=[];
+let playerName="Pemain", gameStartedAt=0;
+const LEADERBOARD_KEY="kuisBahasaIndonesiaKelas2LeaderboardV2";
+const $=id=>document.getElementById(id);
+function startGame(){
+ playerName=$("playerName").value.trim()||"Pemain";
+ timeLimit=Number($("timeChoice").value)||8;
+ index=0;score=0;correct=0;wrong=0;answers=[];gameStartedAt=Date.now();
+ $("start").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");showQuestion()
+}
+function restartGame(){startGame()}
+function showQuestion(){
+ clearInterval(timerId);locked=false;remaining=timeLimit;
+ const q=questions[index];
+ $("count").textContent=`Soal ${index+1} / ${questions.length}`;
+ $("score").textContent=`⭐ Skor: ${score}`;
+ $("progress").style.width=`${index/questions.length*100}%`;
+ $("chapter").textContent=`BAB ${q.c} • ${q.t}`;
+ $("prompt").textContent=q.q;
+ $("feedback").className="feedback hidden";$("next").classList.add("hidden");
+ $("hint").textContent=`Pilih jawaban sebelum ${timeLimit} detik habis!`;
+ $("options").innerHTML="";
+ q.o.forEach((opt,i)=>{
+  const b=document.createElement("button");b.className="option";
+  b.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span>${opt}</span>`;
+  b.onclick=()=>choose(i);$("options").appendChild(b);
+ });
+ updateTimer();timerId=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(timerId);reveal(null)}},1000);
+}
+function updateTimer(){
+ const t=$("timer");t.querySelector("span").textContent=remaining;
+ const pct=remaining/timeLimit*100;t.style.background=`conic-gradient(${remaining<=3?"#e45d68":"#1fa875"} ${pct}%,#e8edf5 ${pct}%)`;
+}
+function choose(i){if(locked)return;clearInterval(timerId);reveal(i)}
+function reveal(choice){
+ if(locked)return;locked=true;
+ const q=questions[index], buttons=[...$("options").children], isCorrect=choice===q.a;
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});
+ let title,cls;
+ if(choice===null){wrong++;title="⏰ Waktu habis!";cls="neutral";answers.push({choice:null,correct:false})}
+ else if(isCorrect){correct++;score+=10;title="🎉 Hebat! Jawabanmu benar.";cls="good";answers.push({choice,correct:true})}
+ else{wrong++;title="Belum tepat. Jangan menyerah!";cls="bad";answers.push({choice,correct:false})}
+ $("feedback").className=`feedback ${cls}`;
+ $("feedback").innerHTML=`${title}<br>Jawaban benar: <b>${"ABCD"[q.a]}. ${q.o[q.a]}</b><br><span style="font-weight:500">${q.e}</span>`;
+ $("score").textContent=`⭐ Skor: ${score}`;
+ $("hint").textContent=choice===null?"Waktu menjawab sudah habis.":"Jawaban sudah dikunci.";
+ $("next").textContent=index===questions.length-1?"Lihat Hasil 🏆":"Soal Berikutnya ➜";
+ $("next").classList.remove("hidden");
+}
+function nextQuestion(){index++;if(index<questions.length)showQuestion();else showResult()}
+function showResult(){
+ clearInterval(timerId);$("game").classList.add("hidden");$("result").classList.remove("hidden");
+ const mark=Math.round(correct/questions.length*100);
+ $("finalScore").textContent=mark;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;
+ $("resultIcon").textContent=mark>=80?"🏆":mark>=60?"🌟":"💪";
+ $("message").textContent=mark>=90?"Luar biasa! Kamu hebat sekali!":mark>=80?"Bagus! Terus pertahankan semangat belajarmu!":mark>=60?"Bagus, terus berlatih agar makin pintar!":"Jangan menyerah. Ayo belajar dan coba lagi!";
+ $("progress").style.width="100%";
+ const duration=Math.max(1,Math.round((Date.now()-gameStartedAt)/1000));
+ saveScore({name:playerName,score:mark,correct:correct,wrong:wrong,time:timeLimit,duration:duration,date:new Date().toISOString()});
+ $("savedNotice").textContent="Skor "+playerName+" sudah disimpan di papan skor perangkat ini.";
+ let out="<h2>📖 Ringkasan jawaban</h2>";
+ questions.forEach((q,i)=>{const a=answers[i];out+=`<div class="review-item"><b>${i+1}. ${q.q}</b><br>${a.correct?"✅ Benar":"❌ Belum tepat"} — Jawaban: <b>${"ABCD"[q.a]}. ${q.o[q.a]}</b></div>`});
+ $("review").innerHTML=out;
+}
+
+function getLeaderboard(){
+ try{return JSON.parse(localStorage.getItem(LEADERBOARD_KEY)||"[]")}catch(e){return []}
+}
+function saveScore(entry){
+ const board=getLeaderboard();board.push(entry);
+ board.sort((a,b)=>b.score-a.score || b.correct-a.correct || a.duration-b.duration || new Date(a.date)-new Date(b.date));
+ localStorage.setItem(LEADERBOARD_KEY,JSON.stringify(board.slice(0,50)));
+ renderLeaderboard();
+}
+function renderLeaderboard(){
+ const board=getLeaderboard(),target=$("leaderboardList");
+ if(!board.length){target.innerHTML='<div class="board-empty">Belum ada skor. Jadilah pemain pertama! 🌟</div>';return}
+ let out='<table class="board-table"><thead><tr><th>Rank</th><th>Nama</th><th>Benar</th><th>Waktu</th><th>Nilai</th></tr></thead><tbody>';
+ board.slice(0,10).forEach((p,i)=>{
+  const rank=i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1;
+  out+=`<tr><td>${rank}</td><td>${escapeHTML(p.name)}</td><td>${p.correct}/50</td><td>${p.time} dtk</td><td>${p.score}</td></tr>`;
+ });
+ target.innerHTML=out+'</tbody></table>';
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function clearLeaderboard(){
+ if(!confirm("Hapus semua skor yang tersimpan di perangkat ini?"))return;
+ localStorage.removeItem(LEADERBOARD_KEY);renderLeaderboard();
+}
+
+renderLeaderboard();
+</script>
+</body>
+</html>
