@@ -119,7 +119,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0;color:var(--navy
   <div class="review" id="review"><h2>📖 Ringkasan jawaban</h2></div>
  </section>
 </div>
-<script>
+<!-- Versi 5: tombol hasil dipaksa terlihat dan tombol LANJUT kembali ke peta -->\n<script>
 const questions = [
 {c:1,t:"Mengenal Perasaan",q:"Rani mendapat hadiah ulang tahun. Perasaan Rani kemungkinan adalah ....",o:["Sedih","Senang","Takut","Marah"],a:1,e:"Mendapat hadiah biasanya membuat seseorang merasa senang."},
 {c:1,t:"Mengenal Perasaan",q:"Wajah seseorang tersenyum lebar. Ia mungkin sedang merasa ....",o:["Senang","Kecewa","Takut","Marah"],a:0,e:"Senyum sering menjadi tanda seseorang merasa senang."},
@@ -213,7 +213,7 @@ function showResult(){
  $("game").classList.add("hidden");$("result").classList.remove("hidden");
  $("finalScore").textContent=mark;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;
  $("resultIcon").textContent=passed?"🏆":"💪";
- $("message").textContent=passed?"Hebat! Kamu lulus bab ini. Kembali ke peta untuk memilih bab berikutnya atau mengulang bab ini.":"Belum mencapai 80%. Ayo coba lagi sampai mendapatkan minimal 16 jawaban benar!";
+ $("message").textContent=passed?"Hebat! Kamu lulus bab ini. Pilih LANJUT untuk kembali ke peta dan membuka bab berikutnya, atau ULANGI BAB INI untuk bermain lagi.":"Belum mencapai 80%. Ayo coba lagi sampai mendapatkan minimal 16 jawaban benar!";
  $("savedNotice").textContent=passed?`Bab ${currentChapter} berhasil diselesaikan. Bab ${Math.min(8,currentChapter+1)} sekarang terbuka di peta.`:"Bab berikutnya masih terkunci. Kamu bisa mengulang bab ini atau kembali ke peta.";
  const duration=Math.max(1,Math.round((Date.now()-gameStartedAt)/1000));
  saveScore({name:playerName,score:mark,correct:correct,wrong:wrong,time:10,duration:duration,date:new Date().toISOString(),chapter:currentChapter});
@@ -222,16 +222,25 @@ function showResult(){
  $("review").innerHTML=out;
  // Tombol hasil ditampilkan secara eksplisit agar pilihan tidak hilang.
  const retryBtn=$("retryChapterBtn"), continueBtn=$("continueChapterBtn"), mapBtn=$("resultMapBtn");
- retryBtn.style.display="inline-flex";
- mapBtn.style.display="inline-flex";
- continueBtn.style.display=passed && currentChapter<8 ? "inline-flex" : "none";
- if(passed && currentChapter===8){
-  continueBtn.style.display="none";
+ // Paksa tombol hasil terlihat, termasuk bila CSS/browser menyimpan aturan display lama.
+ [retryBtn,continueBtn,mapBtn].forEach(btn=>{
+  btn.classList.remove("hidden");
+  btn.hidden=false;
+  btn.style.removeProperty("display");
+ });
+ retryBtn.textContent="ULANGI BAB INI 🔄";
+ retryBtn.style.setProperty("display","inline-flex","important");
+ if(passed && currentChapter<8){
+  continueBtn.textContent="LANJUT 🗺️";
+  continueBtn.onclick=showMap;
+  continueBtn.classList.remove("hidden");
+  continueBtn.hidden=false;
+  continueBtn.style.setProperty("display","inline-flex","important");
+  mapBtn.style.setProperty("display","none","important");
+ }else{
+  continueBtn.style.setProperty("display","none","important");
   mapBtn.textContent="KEMBALI KE PETA 🗺️";
- }
- if(!passed){
-  continueBtn.style.display="none";
-  mapBtn.textContent="KEMBALI KE PETA 🗺️";
+  mapBtn.style.setProperty("display","inline-flex","important");
  }
 }
 function continueToNextChapter(){
