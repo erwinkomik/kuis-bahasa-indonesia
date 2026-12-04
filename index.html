@@ -40,7 +40,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0;color:var(--navy
 .feedback.good{background:#e8fbf2;color:#146b4b}.feedback.bad{background:#fff1f1;color:#983c47}.feedback.neutral{background:#fff7df;color:#7c5b10}
 .actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}.muted{color:#8992a7;font-size:13px}
 .secondary{background:#edf0fa;color:#465477;border-radius:13px;padding:12px 16px;font-weight:800}
-.result{text-align:center}.score{font-size:64px;font-weight:1000;color:var(--purple);margin:8px}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.result{text-align:center}.result-actions button{min-width:190px}.score{font-size:64px;font-weight:1000;color:var(--purple);margin:8px}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
 .result-box{background:#f4f6ff;padding:15px 8px;border-radius:15px}.result-box strong{display:block;font-size:25px;color:var(--navy)}
 .review{text-align:left;margin-top:22px}.review-item{padding:12px 0;border-bottom:1px solid #edf0f6;font-size:14px;line-height:1.5}.review-item b{color:#26345a}
 
@@ -111,7 +111,11 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0;color:var(--navy
   <div class="score" id="finalScore">0</div><div style="font-weight:900;color:#6d7892">NILAI AKHIR</div>
   <div class="result-grid"><div class="result-box"><strong id="correctCount">0</strong>Benar</div><div class="result-box"><strong id="wrongCount">0</strong>Salah</div><div class="result-box"><strong>20</strong>Total soal</div></div>
   <p id="message" style="font-weight:800"></p><p id="savedNotice" class="board-note"></p>
-  <button class="primary" onclick="restartGame()">MAIN LAGI 🔄</button>
+  <div id="resultActions" class="result-actions" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0 8px">
+   <button id="retryChapterBtn" class="secondary" type="button" onclick="restartGame()">ULANGI BAB INI 🔄</button>
+   <button id="continueChapterBtn" class="primary" type="button" onclick="continueToNextChapter()">LANJUT KE BAB BERIKUTNYA ➜</button>
+   <button id="resultMapBtn" class="secondary" type="button" onclick="showMap()">KEMBALI KE PETA 🗺️</button>
+  </div>
   <div class="review" id="review"><h2>📖 Ringkasan jawaban</h2></div>
  </section>
 </div>
@@ -184,7 +188,7 @@ const $=id=>document.getElementById(id);
 function getProgress(){try{return JSON.parse(localStorage.getItem(PROGRESS_KEY)||'{"unlocked":1,"passed":[]}')}catch(e){return {unlocked:1,passed:[]}}}
 function saveProgress(p){localStorage.setItem(PROGRESS_KEY,JSON.stringify(p))}
 function showMap(){$("start").classList.add("hidden");$("game").classList.add("hidden");$("result").classList.add("hidden");$("map").classList.remove("hidden");renderMap()}
-function exitToMap(){if(!confirm("Keluar dari kuis sekarang? Jawaban pada bab yang sedang dimainkan tidak dihitung sebagai kelulusan."))return;clearInterval(timerId);locked=true;showMap()}
+function exitToMap(){if(!confirm("Keluar dari kuis sekarang? Progres soal pada bab yang sedang dimainkan tidak dihitung sebagai kelulusan."))return;clearInterval(timerId);locked=true;showMap()}
 function backToHome(){$("map").classList.add("hidden");$("start").classList.remove("hidden")}
 function renderMap(){const p=getProgress();let html="";for(let n=1;n<=8;n++){const open=n<=p.unlocked,passed=(p.passed||[]).includes(n);html+=`<button class="chapter" ${open?'':'disabled'} onclick="beginChapter(${n})"><b>${passed?'⭐':open?chapterInfo[n].icon:'🔒'}</b>Bab ${n}<br>${chapterInfo[n].name}<br><small>${passed?'Selesai':open?'20 soal':'Terkunci'}</small></button>`}$("mapStages").innerHTML=html}
 function startGame(){playerName=$("playerName").value.trim()||"Pemain";showMap()}
@@ -216,13 +220,30 @@ function showResult(){
  let out="<h2>📖 Ringkasan jawaban</h2>";
  allQuestions.forEach((q,i)=>{const a=answers[i];out+=`<div class="review-item"><b>${i+1}. ${q.q}</b><br>${a.correct?"✅ Benar":"❌ Belum tepat"} — Jawaban: <b>${"ABCD"[q.a]}. ${q.o[q.a]}</b></div>`});
  $("review").innerHTML=out;
- // Dua pilihan eksplisit: ulangi bab ini atau kembali ke peta.
- const oldBtn=$("result").querySelector(".primary");
- oldBtn.textContent="ULANGI BAB INI 🔄";oldBtn.onclick=()=>restartGame();
- let mapBtn=$("resultMapBtn");
- if(!mapBtn){mapBtn=document.createElement("button");mapBtn.id="resultMapBtn";mapBtn.className="secondary";oldBtn.after(mapBtn)}
- mapBtn.textContent="KEMBALI KE PETA 🗺️";
- mapBtn.onclick=()=>showMap();
+ // Tombol hasil ditampilkan secara eksplisit agar pilihan tidak hilang.
+ const retryBtn=$("retryChapterBtn"), continueBtn=$("continueChapterBtn"), mapBtn=$("resultMapBtn");
+ retryBtn.style.display="inline-flex";
+ mapBtn.style.display="inline-flex";
+ continueBtn.style.display=passed && currentChapter<8 ? "inline-flex" : "none";
+ if(passed && currentChapter===8){
+  continueBtn.style.display="none";
+  mapBtn.textContent="KEMBALI KE PETA 🗺️";
+ }
+ if(!passed){
+  continueBtn.style.display="none";
+  mapBtn.textContent="KEMBALI KE PETA 🗺️";
+ }
+}
+function continueToNextChapter(){
+ const p=getProgress();
+ const next=currentChapter+1;
+ if(next>8){showMap();return;}
+ if(next>Number(p.unlocked||1)){
+  alert("Bab berikutnya belum terbuka. Selesaikan bab ini dengan nilai minimal 80%.");
+  return;
+ }
+ // Kembali ke peta dahulu; pemain dapat melihat bab baru yang sudah terbuka.
+ showMap();
 }
 function getLeaderboard(){
  try{return JSON.parse(localStorage.getItem(LEADERBOARD_KEY)||"[]")}catch(e){return []}
