@@ -57,6 +57,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0;color:var(--navy
 .board-table td:last-child,.board-table th:last-child{text-align:right;font-weight:850}
 .board-empty{text-align:center;background:#f6f7fc;border-radius:12px;padding:16px;color:#7c879e;font-size:14px}
 .clear-board{display:block;margin:14px auto 0}
+.game-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.game-toolbar .stats{margin:0;flex:1}.exit-game{border:1px solid #e6a0a5;background:#fff1f2;color:#a52b38;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}.exit-game:hover{background:#ffe1e4}
 @media(max-width:560px){.options{grid-template-columns:1fr}.wrap{padding:12px}.panel{border-radius:20px}.top{font-size:12px}.option{min-height:58px}.result-grid{grid-template-columns:1fr 1fr 1fr}.board-table{font-size:12px}.board-table th,.board-table td{padding:8px 4px}}
 </style>
 </head>
@@ -95,7 +96,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0;color:var(--navy
 
  <section id="map" class="panel hidden"><div class="hero"><div class="mascot">🗺️🌟</div><div class="eyebrow">Peta petualangan belajar</div><h1>Pilih Bab Petualangan</h1><p class="sub">Selesaikan 20 soal dan dapatkan minimal 80% untuk membuka bab berikutnya.</p></div><div id="mapStages" class="chapters"></div><button class="secondary" onclick="backToHome()">Kembali</button></section>
  <section id="game" class="panel hidden">
-  <div class="stats"><div class="pill" id="count">Soal 1 / 20</div><div class="pill" id="score">⭐ Skor: 0</div></div>
+  <div class="game-toolbar"><div class="stats"><div class="pill" id="count">Soal 1 / 20</div><div class="pill" id="score">⭐ Skor: 0</div></div><button type="button" class="exit-game" onclick="exitToMap()">✖ Keluar dari Kuis</button></div>
   <div class="progress"><div id="progress"></div></div>
   <div class="question-head"><div class="chapter-tag" id="chapter">BAB 1</div><div class="timer" id="timer"><span>8</span></div></div>
   <div class="prompt" id="prompt"></div>
@@ -183,6 +184,7 @@ const $=id=>document.getElementById(id);
 function getProgress(){try{return JSON.parse(localStorage.getItem(PROGRESS_KEY)||'{"unlocked":1,"passed":[]}')}catch(e){return {unlocked:1,passed:[]}}}
 function saveProgress(p){localStorage.setItem(PROGRESS_KEY,JSON.stringify(p))}
 function showMap(){$("start").classList.add("hidden");$("game").classList.add("hidden");$("result").classList.add("hidden");$("map").classList.remove("hidden");renderMap()}
+function exitToMap(){if(!confirm("Keluar dari kuis sekarang? Jawaban pada bab yang sedang dimainkan tidak dihitung sebagai kelulusan."))return;clearInterval(timerId);locked=true;showMap()}
 function backToHome(){$("map").classList.add("hidden");$("start").classList.remove("hidden")}
 function renderMap(){const p=getProgress();let html="";for(let n=1;n<=8;n++){const open=n<=p.unlocked,passed=(p.passed||[]).includes(n);html+=`<button class="chapter" ${open?'':'disabled'} onclick="beginChapter(${n})"><b>${passed?'⭐':open?chapterInfo[n].icon:'🔒'}</b>Bab ${n}<br>${chapterInfo[n].name}<br><small>${passed?'Selesai':open?'20 soal':'Terkunci'}</small></button>`}$("mapStages").innerHTML=html}
 function startGame(){playerName=$("playerName").value.trim()||"Pemain";showMap()}
@@ -193,7 +195,35 @@ function updateTimer(){const t=$("timer");t.querySelector("span").textContent=re
 function choose(i){if(locked)return;clearInterval(timerId);reveal(i)}
 function reveal(choice){if(locked)return;locked=true;const q=allQuestions[index],buttons=[...$("options").children],isCorrect=choice===q.a;buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});let title,cls;if(choice===null){wrong++;title="⏰ Waktu habis!";cls="neutral";answers.push({choice:null,correct:false});playTone("wrong")}else if(isCorrect){correct++;score+=5;title="🎉 Hebat! Jawabanmu benar.";cls="good";answers.push({choice,correct:true});playTone("correct")}else{wrong++;title="Belum tepat. Jangan menyerah!";cls="bad";answers.push({choice,correct:false});playTone("wrong")}$("feedback").className=`feedback ${cls}`;$("feedback").innerHTML=`${title}<br>Jawaban benar: <b>${"ABCD"[q.a]}. ${q.o[q.a]}</b><br><span style="font-weight:500">${q.e}</span>`;$("score").textContent=`⭐ Benar: ${correct}`;$("hint").textContent=choice===null?"Waktu menjawab sudah habis.":"Jawaban sudah dikunci.";$("next").textContent=index===19?"Lihat Hasil 🏆":"Soal Berikutnya ➜";$("next").classList.remove("hidden")}
 function nextQuestion(){index++;if(index<20)showQuestion();else showResult()}
-function showResult(){clearInterval(timerId);$("game").classList.add("hidden");$("result").classList.remove("hidden");const mark=Math.round(correct/20*100),passed=mark>=80;$("finalScore").textContent=mark;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;$("resultIcon").textContent=passed?"🏆":"💪";$("message").textContent=passed?"Hebat! Kamu lulus bab ini. Kamu boleh lanjut ke bab berikutnya atau bermain lagi!":"Belum mencapai 80%. Ayo coba lagi sampai mendapatkan minimal 16 jawaban benar!";$("savedNotice").textContent=passed?"Bab berhasil diselesaikan dan progres tersimpan.":"Bab berikutnya masih terkunci. Coba lagi, ya!";const p=getProgress();if(passed){p.passed=[...new Set([...(p.passed||[]),currentChapter])];p.unlocked=Math.max(p.unlocked,Math.min(8,currentChapter+1));saveProgress(p);playTone("win")}const duration=Math.max(1,Math.round((Date.now()-gameStartedAt)/1000));saveScore({name:playerName,score:mark,correct:correct,wrong:wrong,time:10,duration:duration,date:new Date().toISOString(),chapter:currentChapter});let out="<h2>📖 Ringkasan jawaban</h2>";allQuestions.forEach((q,i)=>{const a=answers[i];out+=`<div class="review-item"><b>${i+1}. ${q.q}</b><br>${a.correct?"✅ Benar":"❌ Belum tepat"} — Jawaban: <b>${"ABCD"[q.a]}. ${q.o[q.a]}</b></div>`});$("review").innerHTML=out;const oldBtn=$("result").querySelector(".primary");oldBtn.textContent="ULANGI BAB INI 🔄";oldBtn.onclick=()=>restartGame();let mapBtn=document.getElementById("resultMapBtn");if(!mapBtn){mapBtn=document.createElement("button");mapBtn.id="resultMapBtn";mapBtn.className="secondary";mapBtn.style.marginLeft="8px";oldBtn.after(mapBtn)}mapBtn.textContent=passed?(currentChapter===8?"LIHAT PETA 🗺️":"LANJUT KE BAB BERIKUTNYA 🚀"):"KEMBALI KE PETA";mapBtn.onclick=()=>showMap()}
+function showResult(){
+ clearInterval(timerId);
+ const mark=Math.round(correct/20*100),passed=mark>=80;
+ // Simpan kelulusan terlebih dahulu, sebelum layar hasil/peta ditampilkan.
+ if(passed){
+  const p=getProgress();
+  p.passed=[...new Set([...(p.passed||[]),currentChapter])];
+  p.unlocked=Math.max(Number(p.unlocked)||1,Math.min(8,currentChapter+1));
+  saveProgress(p);
+  playTone("win");
+ }
+ $("game").classList.add("hidden");$("result").classList.remove("hidden");
+ $("finalScore").textContent=mark;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;
+ $("resultIcon").textContent=passed?"🏆":"💪";
+ $("message").textContent=passed?"Hebat! Kamu lulus bab ini. Kembali ke peta untuk memilih bab berikutnya atau mengulang bab ini.":"Belum mencapai 80%. Ayo coba lagi sampai mendapatkan minimal 16 jawaban benar!";
+ $("savedNotice").textContent=passed?`Bab ${currentChapter} berhasil diselesaikan. Bab ${Math.min(8,currentChapter+1)} sekarang terbuka di peta.`:"Bab berikutnya masih terkunci. Kamu bisa mengulang bab ini atau kembali ke peta.";
+ const duration=Math.max(1,Math.round((Date.now()-gameStartedAt)/1000));
+ saveScore({name:playerName,score:mark,correct:correct,wrong:wrong,time:10,duration:duration,date:new Date().toISOString(),chapter:currentChapter});
+ let out="<h2>📖 Ringkasan jawaban</h2>";
+ allQuestions.forEach((q,i)=>{const a=answers[i];out+=`<div class="review-item"><b>${i+1}. ${q.q}</b><br>${a.correct?"✅ Benar":"❌ Belum tepat"} — Jawaban: <b>${"ABCD"[q.a]}. ${q.o[q.a]}</b></div>`});
+ $("review").innerHTML=out;
+ // Dua pilihan eksplisit: ulangi bab ini atau kembali ke peta.
+ const oldBtn=$("result").querySelector(".primary");
+ oldBtn.textContent="ULANGI BAB INI 🔄";oldBtn.onclick=()=>restartGame();
+ let mapBtn=$("resultMapBtn");
+ if(!mapBtn){mapBtn=document.createElement("button");mapBtn.id="resultMapBtn";mapBtn.className="secondary";oldBtn.after(mapBtn)}
+ mapBtn.textContent="KEMBALI KE PETA 🗺️";
+ mapBtn.onclick=()=>showMap();
+}
 function getLeaderboard(){
  try{return JSON.parse(localStorage.getItem(LEADERBOARD_KEY)||"[]")}catch(e){return []}
 }
