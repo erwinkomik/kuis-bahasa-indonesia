@@ -40,6 +40,8 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0;color:var(--navy
 .feedback.good{background:#e8fbf2;color:#146b4b}.feedback.bad{background:#fff1f1;color:#983c47}.feedback.neutral{background:#fff7df;color:#7c5b10}
 .actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}.muted{color:#8992a7;font-size:13px}
 .secondary{background:#edf0fa;color:#465477;border-radius:13px;padding:12px 16px;font-weight:800}
+.reset-progress{display:block;margin:14px auto 0;background:#fff0f0;color:#b42332;border:1px solid #f3c5ca;border-radius:13px;padding:12px 20px;font-weight:900;cursor:pointer}
+.reset-progress:hover{background:#ffe2e5}
 .result{text-align:center}.result-actions button{min-width:190px}.score{font-size:64px;font-weight:1000;color:var(--purple);margin:8px}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
 .result-box{background:#f4f6ff;padding:15px 8px;border-radius:15px}.result-box strong{display:block;font-size:25px;color:var(--navy)}
 .review{text-align:left;margin-top:22px}.review-item{padding:12px 0;border-bottom:1px solid #edf0f6;font-size:14px;line-height:1.5}.review-item b{color:#26345a}
@@ -85,6 +87,8 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0;color:var(--navy
    <select id="timeChoice"><option value="10" selected>10 detik</option></select>
   </div>
   <button class="primary" onclick="startGame()">MULAI BERMAIN 🚀</button>
+  <button class="reset-progress" type="button" onclick="resetGameProgress()">↻ RESET GAME</button>
+  <div class="small">Reset Game akan mengunci kembali Bab 2–8 dan membuka Bab 1 saja.</div>
   <div class="small">160 soal • 10 detik setiap soal • Gratis dimainkan</div>
   <section class="leaderboard">
    <h2>🏆 Papan Skor Perangkat Ini</h2>
@@ -190,6 +194,13 @@ function saveProgress(p){localStorage.setItem(PROGRESS_KEY,JSON.stringify(p))}
 function showMap(){$("start").classList.add("hidden");$("game").classList.add("hidden");$("result").classList.add("hidden");$("map").classList.remove("hidden");renderMap()}
 function exitToMap(){if(!confirm("Keluar dari kuis sekarang? Progres soal pada bab yang sedang dimainkan tidak dihitung sebagai kelulusan."))return;clearInterval(timerId);locked=true;showMap()}
 function backToHome(){$("map").classList.add("hidden");$("start").classList.remove("hidden")}
+function resetGameProgress(){
+ if(!confirm("RESET GAME? Semua progres kelulusan akan dihapus. Bab 1 saja yang akan terbuka kembali. Papan skor tidak akan dihapus."))return;
+ clearInterval(timerId);locked=true;
+ saveProgress({unlocked:1,passed:[]});
+ $("game").classList.add("hidden");$("map").classList.add("hidden");$("result").classList.add("hidden");$("start").classList.remove("hidden");
+ alert("Game berhasil di-reset. Bab 1 terbuka, sedangkan Bab 2–8 terkunci kembali.");
+}
 function renderMap(){const p=getProgress();let html="";for(let n=1;n<=8;n++){const open=n<=p.unlocked,passed=(p.passed||[]).includes(n);html+=`<button class="chapter" ${open?'':'disabled'} onclick="beginChapter(${n})"><b>${passed?'⭐':open?chapterInfo[n].icon:'🔒'}</b>Bab ${n}<br>${chapterInfo[n].name}<br><small>${passed?'Selesai':open?'20 soal':'Terkunci'}</small></button>`}$("mapStages").innerHTML=html}
 function startGame(){playerName=$("playerName").value.trim()||"Pemain";showMap()}
 function restartGame(){beginChapter(currentChapter)}
